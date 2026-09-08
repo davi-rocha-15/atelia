@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  atelia-app:
+    build: .
+    ports:
+      - "3000:3000"
+    restart: always
+    env_file: .env

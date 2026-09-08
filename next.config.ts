@@ -45,6 +45,7 @@ const nextConfig: NextConfig = {
     'jsonwebtoken'
   ],
   turbopack: {},
+  output: 'standalone',
 };
 
 export default withPWA(nextConfig);
