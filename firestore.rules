@@ -28,6 +28,11 @@ service cloud.firestore {
       allow read, write: if isOwnerDoc(uid);
     }
 
+    // --- Configurações da Agência (configuracoes_agencia/{uid}) ---
+    match /configuracoes_agencia/{uid} {
+      allow read, write: if isOwnerDoc(uid);
+    }
+
     // --- Perfil público da Vitrine (perfis/{uid}) ---
     // Leitura pública: a vitrine (/vitrine/[loja]) precisa exibir marca/whatsapp
     // sem autenticação. Escrita restrita à própria dona do perfil.

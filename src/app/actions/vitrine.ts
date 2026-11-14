@@ -16,6 +16,7 @@ export type VitrineProduct = {
   precoFinal: number;
   fotoUrl?: string;
   visivelNaVitrine?: boolean;
+  status?: string;
 };
 
 export async function getPublicProducts(lojaUrl: string) {
@@ -38,7 +39,7 @@ export async function getPublicProducts(lojaUrl: string) {
     const products: VitrineProduct[] = [];
     produtosSnap.forEach((doc) => {
       const prod = { id: doc.id, ...doc.data() } as VitrineProduct;
-      if (prod.visivelNaVitrine !== false) {
+      if (prod.visivelNaVitrine !== false && prod.status !== 'rascunho') {
         products.push(prod);
       }
     });

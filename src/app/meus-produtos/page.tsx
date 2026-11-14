@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { db, auth } from '@/lib/firebase';
 import { collection, query, where, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore';
-import { Package, Plus, Eye, EyeOff, Trash2, ChevronDown, Receipt } from 'lucide-react';
+import { Package, Plus, Eye, EyeOff, Trash2, ChevronDown, Receipt, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { fetchUserLimitsAction } from '@/app/actions/user';
 import CostReceipt from '@/components/CostReceipt';
@@ -31,6 +31,8 @@ type Product = {
   lucroReal: number;
   margemLucro: number;
   visivelNaVitrine?: boolean;
+  status?: string;
+  origem?: string;
   createdAt: string;
   detalhesCalculo?: CostBreakdown;
 };
@@ -138,6 +140,22 @@ export default function MeusProdutosPage() {
     }
   };
 
+  const ativarProduto = async (productId: string) => {
+    const prevProducts = [...products];
+    setProducts(products.map(p => p.id === productId ? { ...p, status: 'ativo', visivelNaVitrine: true } : p));
+    
+    try {
+      await updateDoc(doc(db, 'catalogo', productId), {
+        status: 'ativo',
+        visivelNaVitrine: true,
+      });
+    } catch (err) {
+      console.error(err);
+      setProducts(prevProducts);
+      alert("Erro ao ativar o produto.");
+    }
+  };
+
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center text-slate-500">Carregando catálogo...</div>;
   }
@@ -219,6 +237,11 @@ export default function MeusProdutosPage() {
                       {product.categoria}
                     </span>
                   )}
+                  {product.status === 'rascunho' && (
+                    <span className="absolute bottom-3 left-3 bg-amber-500/95 text-white text-xs font-black px-3 py-1 rounded-full shadow-md backdrop-blur-xs flex items-center gap-1">
+                      {product.origem === 'agencia' ? 'Rascunho — Agência' : 'Rascunho'}
+                    </span>
+                  )}
                 </div>
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
@@ -238,6 +261,14 @@ export default function MeusProdutosPage() {
                       <span className="mt-3 block text-center text-xs font-bold text-slate-400 bg-slate-100 py-1.5 rounded-lg border border-border">
                         Escondido da vitrine
                       </span>
+                    )}
+                    {product.status === 'rascunho' && (
+                      <button
+                        onClick={() => ativarProduto(product.id)}
+                        className="mt-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                      >
+                        <CheckCircle2 size={16} /> Ativar Produto
+                      </button>
                     )}
 
                     {/* Accordion: Detalhes de Custo */}
